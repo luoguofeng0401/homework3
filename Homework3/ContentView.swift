@@ -18,9 +18,16 @@ struct ContentView: View {
 // MARK: - 主畫面（可上下捲動的 About 頁面）
 
 struct AboutView: View {
+    // 控制淺色 / 深色模式的開關狀態
+    @State private var isDarkMode = false
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                // 淺色 / 深色模式切換開關
+                ModeToggle(isDarkMode: $isDarkMode)
+                    .padding(.horizontal)
+
                 // 吸睛標題橫幅
                 HeaderView()
 
@@ -86,6 +93,41 @@ struct AboutView: View {
             }
             .padding(.vertical)
         }
+        // 依開關狀態套用整個畫面的淺色 / 深色模式
+        .preferredColorScheme(isDarkMode ? .dark : .light)
+        .background(Color(.systemBackground))
+        .animation(.easeInOut, value: isDarkMode)
+    }
+}
+
+// MARK: - 淺色 / 深色模式切換開關（用 property 客製的自訂 view）
+
+struct ModeToggle: View {
+    // 用 Binding 與父層的狀態連動
+    @Binding var isDarkMode: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: isDarkMode ? "moon.stars.fill" : "sun.max.fill")
+                .font(.title2)
+                .foregroundStyle(isDarkMode ? .yellow : .orange)
+
+            Text(isDarkMode ? "深色模式" : "淺色模式")
+                .font(.headline)
+                .foregroundStyle(.primary)
+
+            Spacer()
+
+            Toggle("切換深色模式", isOn: $isDarkMode)
+                .labelsHidden()
+                .tint(.indigo)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemBackground))
+        )
     }
 }
 
